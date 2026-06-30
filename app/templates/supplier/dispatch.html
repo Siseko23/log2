@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% macro vehicleTypeImage(t) -%}
+  {%- set x=(t or '')|lower -%}
+  {%- if 'bakkie' in x or 'ldv' in x -%}bakkie-ldv.jpg
+  {%- elif 'van' in x -%}panel-van.jpg
+  {%- elif 'reefer' in x or 'refriger' in x -%}refrigerated-truck.jpg
+  {%- elif 'super' in x -%}superlink.jpg
+  {%- elif 'curtain' in x -%}curtainsider.jpg
+  {%- elif 'taut' in x -%}tautliner.jpg
+  {%- elif 'flat' in x -%}flatbed.jpg
+  {%- elif 'low' in x -%}lowbed.jpg
+  {%- elif 'skeletal' in x or 'container' in x -%}skeletal-trailer.jpg
+  {%- elif '8' in x -%}eight-ton.jpg
+  {%- elif '5' in x -%}five-ton.jpg
+  {%- else -%}four-ton.jpg
+  {%- endif -%}
+{%- endmacro %}
+{% block content %}
+<div class="ff2-page">
+  <section class="ff2-hero">
+    <div class="ff2-hero-grid">
+      <div><span class="ff2-kicker">Dispatch board</span><h1 class="ff2-title">Match the job to the <span>right driver.</span></h1><p class="ff2-copy">Jobs needing assignment are shown first. Pick an available driver and available vehicle for that specific booking, then dispatch.</p></div>
+      <div class="ff2-visual-card"><img src="{{ url_for('static', filename='img/ffn-warehouse-hero.png') }}" alt="Dispatch"></div>
+    </div>
+  </section>
+
+  <div class="ff2-grid">
+    <section class="panel">
+      <div class="ff2-section-title"><div><h2>Jobs requiring assignment</h2><p>Supplier has accepted these loads. Choose driver + vehicle to notify the driver app.</p></div></div>
+      <div class="ff2-stack">
+      {% for b in dispatch_jobs %}
+      <article class="ff2-job-card" style="grid-template-columns:1fr">
+        <div><strong>{{ b.collectionCity }} → {{ b.deliveryCity }}</strong><p>{{ b.ref }} · {{ b.pieces }} pallets · {{ b.totalWeight|round(0)|int }}kg · {{ b.vehicleType }}</p><div class="ff2-tags"><span>{{ b.displayStatus or b.status }}</span><span>{{ b.supplierResponseWindow }}</span></div></div>
+        <form method="POST" action="{{ url_for('supplier.assign_driver', ref=b.ref) }}" class="ff2-grid" style="grid-template-columns:1fr 1fr auto;align-items:end;margin-top:.85rem">
+          <label>Available driver<select name="driver_id" required><option value="">Choose driver</option>{% for d in available_drivers %}<option value="{{ d.id }}">{{ d.name }} · {{ d.license_type }} · {{ d.status }}</option>{% endfor %}</select></label>
+          <label>Available vehicle<select name="vehicle_id" required><option value="">Choose vehicle</option>{% for v in available_fleet %}<option value="{{ v.id }}">{{ v.reg_number }} · {{ v.vehicle_type }} · {{ v.payload_ton or '—' }}t</option>{% endfor %}</select></label>
+          <button class="primary-button" type="submit">Assign</button>
+        </form>
+      </article>
+      {% else %}<div class="empty-card">No jobs currently require driver assignment.</div>{% endfor %}
+      </div>
+    </section>
+    <aside class="ff2-stack">
+      <section class="panel"><div class="ff2-section-title"><div><h2>Available drivers</h2><p>Choose from drivers with portal access and valid status.</p></div></div><div class="ff2-stack">{% for d in available_drivers %}<div class="ff2-driver-card"><div class="ff2-avatar">{{ d.name[0] if d.name else 'D' }}</div><div><strong>{{ d.name }}</strong><span>{{ d.license_type }} · {{ d.status }} · {{ d.phone or 'phone pending' }}</span></div></div>{% else %}<div class="empty-card">No available drivers.</div>{% endfor %}</div></section>
+      <section class="panel"><div class="ff2-section-title"><div><h2>Available vehicles</h2><p>Only available vehicles can be assigned.</p></div></div><div class="ff2-stack">{% for v in available_fleet %}<div class="ff2-driver-card"><img class="fleet-image-thumb" src="{{ url_for('static', filename='img/vehicles/' ~ vehicleTypeImage(v.vehicle_type)|trim) }}" alt="{{ v.vehicle_type }}"><div><strong>{{ v.reg_number }}</strong><span>{{ v.vehicle_type }} · {{ v.payload_ton or '—' }}t · {{ v.cbm or '—' }} CBM</span></div></div>{% else %}<div class="empty-card">No available vehicles.</div>{% endfor %}</div></section>
+    </aside>
+  </div>
+
+  <section class="panel"><div class="ff2-section-title"><div><h2>Active jobs</h2><p>Jobs already dispatched to drivers.</p></div></div><div class="ff2-stack">{% for b in active_jobs %}<div class="ff2-job-card"><div><strong>{{ b.ref }}</strong><p>{{ b.route }} · Driver {{ b.driverName }} · Vehicle {{ b.vehicleReg }}</p></div><span class="badge">{{ b.displayStatus or b.status }}</span></div>{% else %}<div class="empty-card">No active driver jobs.</div>{% endfor %}</div></section>
+</div>
+{% endblock %}

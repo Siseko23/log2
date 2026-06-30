@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+
+# Secrets
+.env
+
+# Keep commented for seeded demo database
+# freightflow.db
+
+# Uploads
+app/static/complaint_evidence/
+app/static/uploads/
+
+# Logs / audit clutter
+*.log
+*_AUDIT*.md
+*_UPDATE*.md
+*_FIX*.md
+*_REDESIGN*.md
+
+# Ghost folder
+{app/
+
+# OS
+.DS_Store
+Thumbs.db
